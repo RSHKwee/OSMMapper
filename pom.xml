@@ -25,8 +25,8 @@
       <version>${revision}</version>
     </dependency> 
     <dependency>
-      <groupId>kwee.email.sender</groupId>
-      <artifactId>emailsenderpro</artifactId>
+      <groupId>kwee</groupId>
+      <artifactId>emailsender</artifactId>
       <version>${revision}</version>
     </dependency>
     

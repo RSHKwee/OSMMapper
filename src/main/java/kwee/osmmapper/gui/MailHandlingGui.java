@@ -1,15 +1,18 @@
 package kwee.osmmapper.gui;
 
-import gui.EmailSenderGUI;
-import kwee.logger.MyLogger;
-import kwee.osmmapper.lib.FotoIntegration;
-import kwee.osmmapper.lib.MemoContent;
-
-import javax.swing.*;
 import java.io.File;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import javax.swing.SwingUtilities;
+
+import kwee.logger.MyLogger;
+import kwee.mailSender.gui.EmailSenderGUI;
+import kwee.osmmapper.lib.FotoIntegration;
+import kwee.osmmapper.lib.MemoContent;
 
 public class MailHandlingGui {
   private static final Logger LOGGER = MyLogger.getLogger();

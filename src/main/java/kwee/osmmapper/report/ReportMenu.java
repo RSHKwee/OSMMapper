@@ -20,10 +20,9 @@ public class ReportMenu {
   static public void generateReport(String a_Tabname, File a_fotoHoofdmap, String a_ExcelFile,
       String a_ReportDirectory) {
     Set<ReportType> a_types = new HashSet<>();
-    a_types.add(ReportType.MEMO_OVERZICHT);
-    a_types.add(ReportType.POSTCODE_EENVOUDIG);
-    a_types.add(ReportType.POSTCODE_PER_STRAATKANT);
-
+    for (ReportType rtp : ReportType.values()) {
+      a_types.add(rtp);
+    }
     generateReport(a_Tabname, a_fotoHoofdmap, a_ExcelFile, a_ReportDirectory, a_types);
   }
 
