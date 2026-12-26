@@ -26,6 +26,12 @@
     </dependency> 
     <dependency>
       <groupId>kwee</groupId>
+      <artifactId>testutils</artifactId>
+      <version>${revision}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>kwee</groupId>
       <artifactId>emailsender</artifactId>
       <version>${revision}</version>
     </dependency>
@@ -45,7 +51,8 @@
       <groupId>com.fasterxml.jackson.core</groupId>
       <artifactId>jackson-databind</artifactId>
       <version>${com.fasterxml.jackson.core.version}</version>
-    </dependency>      
+    </dependency>     
+	
     <dependency>
       <groupId>org.apache.logging.log4j</groupId>
       <artifactId>log4j-to-slf4j</artifactId>
