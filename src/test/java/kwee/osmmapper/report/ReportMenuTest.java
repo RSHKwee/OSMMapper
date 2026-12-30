@@ -16,6 +16,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import kwee.library.FileUtils;
+
 class ReportMenuTest {
 
   @TempDir
@@ -44,17 +46,19 @@ class ReportMenuTest {
 
   @Test
   void nullTypesDoetNiets() {
-    assertDoesNotThrow(() -> ReportMenu.generateReport(TAB, tempDir.toFile(), "x.xlsx", tempDir.toString(), null));
+    assertDoesNotThrow(() -> ReportMenu.generateReport(TAB, tempDir.toFile(),
+        "x.xlsx", tempDir.toString(), null));
   }
 
   @Test
   void legeTypesDoetNiets() {
-    assertDoesNotThrow(
-        () -> ReportMenu.generateReport(TAB, tempDir.toFile(), "x.xlsx", tempDir.toString(), Collections.emptySet()));
+    assertDoesNotThrow(() -> ReportMenu.generateReport(TAB, tempDir.toFile(),
+        "x.xlsx", tempDir.toString(), Collections.emptySet()));
 
     // geen bestanden aangemaakt
     File[] files = tempDir.toFile().listFiles();
-    assertTrue(files == null || files.length == 0, "Er mogen geen bestanden gemaakt zijn bij lege selectie");
+    assertTrue(files == null || files.length == 0,
+        "Er mogen geen bestanden gemaakt zijn bij lege selectie");
   }
 
   @Test
@@ -63,36 +67,41 @@ class ReportMenuTest {
     Set<ReportType> types = EnumSet.of(ReportType.MEMO_OVERZICHT);
 
     assertDoesNotThrow(() -> ReportMenu.generateReport(TAB, tempDir.toFile(),
-        tempDir.resolve("bestaat_niet.xlsx").toString(), tempDir.toString(), types));
+        tempDir.resolve("bestaat_niet.xlsx").toString(), tempDir.toString(),
+        types));
   }
 
   @Test
   void memoOverzichtMetGeldigExcelMaaktPdf() throws Exception {
     // Deze test werkt alleen als je een minimale geldige Excel kunt aanmaken
     // via OSMMapExcel. Hieronder een voorbeeld met een bestaand testbestand.
-    File excel = new File("src/test/resources/test-memo.xlsx");
+    File excel = FileUtils.GetResourceFile("test-memo.xlsx");
+    // File excel = new File("src/test/resources/test-memo.xlsx");
     Boolean bstat = excel.exists();
     assertTrue(bstat, "Test-Excelbestand niet aanwezig, test overgeslagen");
 
     Set<ReportType> types = EnumSet.of(ReportType.MEMO_OVERZICHT);
 
-    ReportMenu.generateReport(TAB, tempDir.toFile(), excel.getAbsolutePath(), tempDir.toString(), types);
+    ReportMenu.generateReport(TAB, tempDir.toFile(), excel.getAbsolutePath(),
+        tempDir.toString(), types);
 
-    Path expected = tempDir
-        .resolve(TAB + "_Memo_overzicht_" + java.time.LocalDate.now().toString().replace("-", "") + ".pdf");
+    Path expected = tempDir.resolve(TAB + "_Memo_overzicht_"
+        + java.time.LocalDate.now().toString().replace("-", "") + ".pdf");
 
-    assertTrue(Files.exists(expected), "Verwacht PDF-bestand niet gevonden: " + expected);
+    assertTrue(Files.exists(expected),
+        "Verwacht PDF-bestand niet gevonden: " + expected);
     assertTrue(Files.size(expected) > 0);
   }
 
   @Test
   void postcodeRapportenWordenOvergeslagenBijLegeFotoMap() {
-    Set<ReportType> types = EnumSet.of(ReportType.POSTCODE_PER_STRAATKANT, ReportType.POSTCODE_EENVOUDIG);
+    Set<ReportType> types = EnumSet.of(ReportType.POSTCODE_PER_STRAATKANT,
+        ReportType.POSTCODE_EENVOUDIG);
 
     File legeFotoMap = tempDir.resolve("leeg").toFile();
     assertTrue(legeFotoMap.mkdirs());
 
-    assertDoesNotThrow(() -> ReportMenu.generateReport("TestTab", legeFotoMap, tempDir.resolve("geen.xlsx").toString(),
-        tempDir.toString(), types));
+    assertDoesNotThrow(() -> ReportMenu.generateReport("TestTab", legeFotoMap,
+        tempDir.resolve("geen.xlsx").toString(), tempDir.toString(), types));
   }
 }
