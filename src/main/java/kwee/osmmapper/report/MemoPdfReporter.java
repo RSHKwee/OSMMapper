@@ -7,41 +7,46 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-import com.lowagie.text.Document;
-import com.lowagie.text.DocumentException;
-import com.lowagie.text.Element;
-import com.lowagie.text.Font;
-import com.lowagie.text.PageSize;
-import com.lowagie.text.Paragraph;
-import com.lowagie.text.Phrase;
-import com.lowagie.text.pdf.PdfPCell;
-import com.lowagie.text.pdf.PdfPTable;
-import com.lowagie.text.pdf.PdfWriter;
+import org.openpdf.text.Document;
+import org.openpdf.text.DocumentException;
+import org.openpdf.text.Element;
+import org.openpdf.text.Font;
+import org.openpdf.text.PageSize;
+import org.openpdf.text.Paragraph;
+import org.openpdf.text.Phrase;
+import org.openpdf.text.pdf.PdfPCell;
+import org.openpdf.text.pdf.PdfPTable;
+import org.openpdf.text.pdf.PdfWriter;
 
 import kwee.osmmapper.lib.Const;
 import kwee.osmmapper.lib.MemoContent;
 
 public class MemoPdfReporter {
 
-  private static final String[] HEADERS = { "#", "Naam", "Adres", "Postcode", "Plaats", "Land", "Telefoon", "E-mail",
-      "Projecten", "Agenda", "Lat", "Lon" };
+  private static final String[] HEADERS = { "#", "Naam", "Adres", "Postcode",
+      "Plaats", "Land", "Telefoon", "E-mail", "Projecten", "Agenda", "Lat",
+      "Lon" };
 
-  private static final float[] WIDTHS = { 0.8f, 2.5f, 3f, 1.4f, 2f, 1.5f, 1.8f, 3f, 2.5f, 2.5f, 1.3f, 1.3f };
+  private static final float[] WIDTHS = { 0.8f, 2.5f, 3f, 1.4f, 2f, 1.5f, 1.8f,
+      3f, 2.5f, 2.5f, 1.3f, 1.3f };
 
-  private static final DateTimeFormatter DT_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+  private static final DateTimeFormatter DT_FMT = DateTimeFormatter
+      .ofPattern("yyyy-MM-dd HH:mm");
 
   private static final Color HEADER_BG = new Color(60, 90, 140);
   private static final Color ROW_ALT_BG = new Color(240, 240, 245);
 
-  public static void generateReport(List<MemoContent> entries, String outputPath, String title)
-      throws IOException, DocumentException {
+  public static void generateReport(List<MemoContent> entries,
+      String outputPath, String title) throws IOException, DocumentException {
 
     if (HEADERS.length != WIDTHS.length) {
-      throw new IllegalStateException("HEADERS en WIDTHS hebben verschillend aantal kolommen");
+      throw new IllegalStateException(
+          "HEADERS en WIDTHS hebben verschillend aantal kolommen");
     }
 
     Document document = new Document(PageSize.A4.rotate(), 36, 36, 54, 36);
-    PdfWriter writer = PdfWriter.getInstance(document, new FileOutputStream(outputPath));
+    PdfWriter writer = PdfWriter.getInstance(document,
+        new FileOutputStream(outputPath));
     document.open();
 
     try {
@@ -52,10 +57,13 @@ public class MemoPdfReporter {
       document.add(titlePara);
 
       // ---- Metadata ----
-      long aantal = entries.stream().filter(MemoPdfReporter::hasContent).count();
+      long aantal = entries.stream().filter(MemoPdfReporter::hasContent)
+          .count();
       Font metaFont = new Font(Font.HELVETICA, 9, Font.ITALIC, Color.GRAY);
-      Paragraph meta = new Paragraph("Aantal entries: " + aantal + " van " + entries.size() + "   |   Gegenereerd: "
-          + LocalDateTime.now().format(DT_FMT), metaFont);
+      Paragraph meta = new Paragraph(
+          "Aantal entries: " + aantal + " van " + entries.size()
+              + "   |   Gegenereerd: " + LocalDateTime.now().format(DT_FMT),
+          metaFont);
       meta.setAlignment(Element.ALIGN_CENTER);
       meta.setSpacingAfter(12f);
       document.add(meta);
@@ -111,8 +119,8 @@ public class MemoPdfReporter {
   // ---------- helpers ----------
 
   /**
-   * Ruimere "heeft inhoud"-check dan MemoContent.isEmpty(), omdat die country en
-   * pictureIdx negeert.
+   * Ruimere "heeft inhoud"-check dan MemoContent.isEmpty(), omdat die country
+   * en pictureIdx negeert.
    */
   private static boolean hasContent(MemoContent m) {
     if (m == null) {
@@ -124,7 +132,8 @@ public class MemoPdfReporter {
     return !nz(m.getCountry()).isBlank();
   }
 
-  private static void addCell(PdfPTable table, String text, Font font, Color bg) {
+  private static void addCell(PdfPTable table, String text, Font font,
+      Color bg) {
     PdfPCell cell = new PdfPCell(new Phrase(text, font));
     cell.setBackgroundColor(bg);
     cell.setPadding(3f);

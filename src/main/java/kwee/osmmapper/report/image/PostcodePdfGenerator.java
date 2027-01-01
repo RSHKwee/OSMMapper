@@ -7,13 +7,19 @@ import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import com.lowagie.text.Document;
-import com.lowagie.text.DocumentException;
-import com.lowagie.text.Image;
-import com.lowagie.text.PageSize;
-import com.lowagie.text.pdf.BaseFont;
-import com.lowagie.text.pdf.PdfContentByte;
-import com.lowagie.text.pdf.PdfWriter;
+import org.openpdf.text.Document;
+import org.openpdf.text.DocumentException;
+import org.openpdf.text.Element;
+import org.openpdf.text.Font;
+import org.openpdf.text.Image;
+import org.openpdf.text.PageSize;
+import org.openpdf.text.Paragraph;
+import org.openpdf.text.Phrase;
+import org.openpdf.text.pdf.BaseFont;
+import org.openpdf.text.pdf.PdfContentByte;
+import org.openpdf.text.pdf.PdfPCell;
+import org.openpdf.text.pdf.PdfPTable;
+import org.openpdf.text.pdf.PdfWriter;
 
 import kwee.logger.MyLogger;
 import kwee.osmmapper.lib.OSMMapExcel;
@@ -39,14 +45,16 @@ public class PostcodePdfGenerator {
   // Versie 1: per postcode EN straatkant (oneven/even)
   // ============================================================
   public static void genereerPdfPerPostcode(
-      Map<String, Map<String, List<StraatFotoOrganisatorPerPostcode.FotoInfo>>> data, OSMMapExcel osmMapExcel,
-      String uitvoerPad) throws IOException {
+      Map<String, Map<String, List<StraatFotoOrganisatorPerPostcode.FotoInfo>>> data,
+      OSMMapExcel osmMapExcel, String uitvoerPad) throws IOException {
 
     LOGGER.log(Level.INFO, "PDF genereren per postcode...");
 
-    Document document = new Document(PageSize.A4, MARGIN, MARGIN, MARGIN, MARGIN);
+    Document document = new Document(PageSize.A4, MARGIN, MARGIN, MARGIN,
+        MARGIN);
     try {
-      PdfWriter writer = PdfWriter.getInstance(document, new FileOutputStream(uitvoerPad));
+      PdfWriter writer = PdfWriter.getInstance(document,
+          new FileOutputStream(uitvoerPad));
       document.open();
 
       for (Map.Entry<String, Map<String, List<StraatFotoOrganisatorPerPostcode.FotoInfo>>> postcodeEntry : data
@@ -54,9 +62,11 @@ public class PostcodePdfGenerator {
 
         String postcode = postcodeEntry.getKey();
         String straatnaam = osmMapExcel.getStreet4ZipCode(postcode);
-        Map<String, List<StraatFotoOrganisatorPerPostcode.FotoInfo>> straatkantData = postcodeEntry.getValue();
+        Map<String, List<StraatFotoOrganisatorPerPostcode.FotoInfo>> straatkantData = postcodeEntry
+            .getValue();
 
-        voegPostcodeSectieToe(document, writer, postcode, straatnaam, straatkantData);
+        voegPostcodeSectieToe(document, writer, postcode, straatnaam,
+            straatkantData);
       }
 
       document.close();
@@ -68,7 +78,8 @@ public class PostcodePdfGenerator {
     }
   }
 
-  private static void voegPostcodeSectieToe(Document document, PdfWriter writer, String postcode, String straatnaam,
+  private static void voegPostcodeSectieToe(Document document, PdfWriter writer,
+      String postcode, String straatnaam,
       Map<String, List<StraatFotoOrganisatorPerPostcode.FotoInfo>> straatkantData)
       throws DocumentException, IOException {
 
@@ -78,30 +89,38 @@ public class PostcodePdfGenerator {
     document.newPage();
     PdfContentByte cb = writer.getDirectContent();
 
-    schrijfTekst(cb, "POSTCODE: " + postcode + " " + straatnaam, 24, MARGIN, 400);
+    schrijfTekst(cb, "POSTCODE: " + postcode + " " + straatnaam, 24, MARGIN,
+        400);
 
     int totaalOneven = straatkantData.getOrDefault("ONEVEN", List.of()).size();
     int totaalEven = straatkantData.getOrDefault("EVEN", List.of()).size();
 
     schrijfTekst(cb, totaalOneven + " oneven huisnummers", 14, MARGIN, 350);
     schrijfTekst(cb, totaalEven + " even huisnummers", 14, MARGIN, 325);
-    schrijfTekst(cb, (totaalOneven + totaalEven) + " foto's totaal", 14, MARGIN, 300);
+    schrijfTekst(cb, (totaalOneven + totaalEven) + " foto's totaal", 14, MARGIN,
+        300);
 
     // --- Oneven sectie ---
-    List<StraatFotoOrganisatorPerPostcode.FotoInfo> oneven = straatkantData.get("ONEVEN");
+    List<StraatFotoOrganisatorPerPostcode.FotoInfo> oneven = straatkantData
+        .get("ONEVEN");
     if (oneven != null && !oneven.isEmpty()) {
-      voegStraatkantSectieToe(document, writer, postcode, "ONEVEN HUISNUMMERS", oneven);
+      voegStraatkantSectieToe(document, writer, postcode, "ONEVEN HUISNUMMERS",
+          oneven);
     }
 
     // --- Even sectie ---
-    List<StraatFotoOrganisatorPerPostcode.FotoInfo> even = straatkantData.get("EVEN");
+    List<StraatFotoOrganisatorPerPostcode.FotoInfo> even = straatkantData
+        .get("EVEN");
     if (even != null && !even.isEmpty()) {
-      voegStraatkantSectieToe(document, writer, postcode, "EVEN HUISNUMMERS", even);
+      voegStraatkantSectieToe(document, writer, postcode, "EVEN HUISNUMMERS",
+          even);
     }
   }
 
-  private static void voegStraatkantSectieToe(Document document, PdfWriter writer, String postcode, String straatkant,
-      List<StraatFotoOrganisatorPerPostcode.FotoInfo> fotoLijst) throws DocumentException, IOException {
+  private static void voegStraatkantSectieToe(Document document,
+      PdfWriter writer, String postcode, String straatkant,
+      List<StraatFotoOrganisatorPerPostcode.FotoInfo> fotoLijst)
+      throws DocumentException, IOException {
 
     int startIndex = 0;
     int paginaNummer = 1;
@@ -125,10 +144,12 @@ public class PostcodePdfGenerator {
   /**
    * Voegt foto's toe aan de huidige pagina vanaf startIndex.
    *
-   * @return de nieuwe startIndex (eerste foto die NIET meer op deze pagina paste)
+   * @return de nieuwe startIndex (eerste foto die NIET meer op deze pagina
+   *         paste)
    */
   private static int voegFotoToeAanPagina(PdfContentByte cb, Document document,
-      List<StraatFotoOrganisatorPerPostcode.FotoInfo> fotoLijst, int startIndex) throws DocumentException, IOException {
+      List<StraatFotoOrganisatorPerPostcode.FotoInfo> fotoLijst, int startIndex)
+      throws DocumentException, IOException {
 
     int fotoOpPagina = 0;
 
@@ -147,23 +168,27 @@ public class PostcodePdfGenerator {
       StraatFotoOrganisatorPerPostcode.FotoInfo fotoInfo = fotoLijst.get(i);
 
       try {
-        Image img = Image.getInstance(fotoInfo.getFotoBestand().getAbsolutePath());
+        Image img = Image
+            .getInstance(fotoInfo.getFotoBestand().getAbsolutePath());
         img.scaleAbsolute(FOTO_BREEDTE, FOTO_HOOGTE);
         img.setAbsolutePosition(huidigeX, huidigeY - FOTO_HOOGTE);
         document.add(img);
 
         // Huisnummer
-        schrijfTekst(cb, String.valueOf(fotoInfo.getHuisnummer()), 12, huidigeX, huidigeY - FOTO_HOOGTE - 15);
+        schrijfTekst(cb, String.valueOf(fotoInfo.getHuisnummer()), 12, huidigeX,
+            huidigeY - FOTO_HOOGTE - 15);
 
         // Bestandsnaam (afgekapt)
         String bestandsNaam = fotoInfo.getFotoBestand().getName();
         if (bestandsNaam.length() > 15) {
           bestandsNaam = bestandsNaam.substring(0, 12) + "...";
         }
-        schrijfTekst(cb, bestandsNaam, 8, huidigeX, huidigeY - FOTO_HOOGTE - 30);
+        schrijfTekst(cb, bestandsNaam, 8, huidigeX,
+            huidigeY - FOTO_HOOGTE - 30);
 
       } catch (IOException e) {
-        LOGGER.log(Level.WARNING, "Foto overslaan: " + fotoInfo.getFotoBestand().getPath());
+        LOGGER.log(Level.WARNING,
+            "Foto overslaan: " + fotoInfo.getFotoBestand().getPath());
       }
 
       fotoOpPagina++;
@@ -175,24 +200,31 @@ public class PostcodePdfGenerator {
   // ============================================================
   // Versie 2: eenvoudig, alleen per postcode
   // ============================================================
-  public static void genereerPdfPerPostcodeEenvoudig(Map<String, List<StraatFotoOrganisatorPerPostcode.FotoInfo>> data,
+  public static void genereerPdfPerPostcodeEenvoudig(
+      Map<String, List<StraatFotoOrganisatorPerPostcode.FotoInfo>> data,
       OSMMapExcel osmMapExcel, String uitvoerPad) throws IOException {
 
-    Document document = new Document(PageSize.A4, MARGIN, MARGIN, MARGIN, MARGIN);
+    Document document = new Document(PageSize.A4, MARGIN, MARGIN, MARGIN,
+        MARGIN);
     try {
-      PdfWriter writer = PdfWriter.getInstance(document, new FileOutputStream(uitvoerPad));
+      PdfWriter writer = PdfWriter.getInstance(document,
+          new FileOutputStream(uitvoerPad));
       document.open();
 
-      for (Map.Entry<String, List<StraatFotoOrganisatorPerPostcode.FotoInfo>> entry : data.entrySet()) {
+      for (Map.Entry<String, List<StraatFotoOrganisatorPerPostcode.FotoInfo>> entry : data
+          .entrySet()) {
         String postcode = entry.getKey();
         String straat = osmMapExcel.getStreet4ZipCode(postcode);
-        List<StraatFotoOrganisatorPerPostcode.FotoInfo> fotoLijst = entry.getValue();
+        List<StraatFotoOrganisatorPerPostcode.FotoInfo> fotoLijst = entry
+            .getValue();
 
         document.newPage();
         PdfContentByte cb = writer.getDirectContent();
 
-        schrijfTekst(cb, "POSTCODE: " + postcode + " " + straat, 20, MARGIN, 780);
-        schrijfTekst(cb, fotoLijst.size() + " foto's, gesorteerd op huisnummer", 12, MARGIN, 750);
+        schrijfTekst(cb, "POSTCODE: " + postcode + " " + straat, 20, MARGIN,
+            780);
+        schrijfTekst(cb, fotoLijst.size() + " foto's, gesorteerd op huisnummer",
+            12, MARGIN, 750);
 
         // Foto's in raster van 4 per rij
         float startY = 700f;
@@ -201,7 +233,8 @@ public class PostcodePdfGenerator {
 
         for (StraatFotoOrganisatorPerPostcode.FotoInfo fotoInfo : fotoLijst) {
           if (fotoTeller >= maxPerPagina) {
-            break; // (zie opmerking onderaan — dit is een beperking van de originele code)
+            break; // (zie opmerking onderaan — dit is een beperking van de
+                   // originele code)
           }
 
           int rij = fotoTeller / 4;
@@ -212,12 +245,14 @@ public class PostcodePdfGenerator {
 
           if (posY - 100 > 100) {
             try {
-              Image img = Image.getInstance(fotoInfo.getFotoBestand().getAbsolutePath());
+              Image img = Image
+                  .getInstance(fotoInfo.getFotoBestand().getAbsolutePath());
               img.scaleAbsolute(100, 100);
               img.setAbsolutePosition(posX, posY - 100);
               document.add(img);
 
-              schrijfTekst(cb, "Nr: " + fotoInfo.getHuisnummer(), 11, posX, posY - 115);
+              schrijfTekst(cb, "Nr: " + fotoInfo.getHuisnummer(), 11, posX,
+                  posY - 115);
 
               String naam = fotoInfo.getFotoBestand().getName();
               if (naam.length() > 12) {
@@ -226,7 +261,8 @@ public class PostcodePdfGenerator {
               schrijfTekst(cb, naam, 8, posX, posY - 130);
 
             } catch (IOException e) {
-              LOGGER.log(Level.WARNING, "Fout: " + fotoInfo.getFotoBestand().getName());
+              LOGGER.log(Level.WARNING,
+                  "Fout: " + fotoInfo.getFotoBestand().getName());
             }
           }
 
@@ -248,13 +284,15 @@ public class PostcodePdfGenerator {
   private static final BaseFont FONT;
   static {
     try {
-      FONT = BaseFont.createFont(BaseFont.HELVETICA_BOLD, BaseFont.WINANSI, BaseFont.NOT_EMBEDDED);
+      FONT = BaseFont.createFont(BaseFont.HELVETICA_BOLD, BaseFont.WINANSI,
+          BaseFont.NOT_EMBEDDED);
     } catch (DocumentException | IOException e) {
       throw new ExceptionInInitializerError(e);
     }
   }
 
-  private static void schrijfTekst(PdfContentByte cb, String tekst, float grootte, float x, float y) {
+  private static void schrijfTekst(PdfContentByte cb, String tekst,
+      float grootte, float x, float y) {
     cb.beginText();
     cb.setFontAndSize(FONT, grootte);
     cb.setTextMatrix(x, y);
